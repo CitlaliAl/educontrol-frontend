@@ -1,0 +1,80 @@
+---
+import ArticleCard from '../../components/ArticleCard.astro';
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { fetchPublicArticles, fetchPublicCategories } from '../../lib/cmsClient';
+
+const [categories, articles] = await Promise.all([
+  fetchPublicCategories(),
+  fetchPublicArticles(),
+]);
+
+const activeCategory = categories[0];
+const filtered = activeCategory
+  ? articles.filter((a) => a.categories?.some((c) => c.slug === activeCategory.slug))
+  : articles;
+---
+
+<PublicLayout title="Categorías — EduControl" activeNav="categorias">
+  <div class="container">
+    <section class="hero-grid">
+      <div>
+        <p class="eyebrow">CATEGORÍA</p>
+        <h1 class="hero-title">{activeCategory?.name || 'Categorías'}</h1>
+        <p class="hero-subtitle">
+          {activeCategory?.description ||
+            'Explora publicaciones organizadas por tema para encontrar contenido relacionado.'}
+        </p>
+        <a href="#articulos-categoria" class="btn-primary">Ver artículos</a>
+      </div>
+
+      <div class="visual-panel">
+        <div class="visual-panel-card">
+          <p class="eyebrow" style="color: var(--ink-muted); margin-bottom: 14px;">
+            SEGUIMIENTO DEL GRUPO
+          </p>
+          <div class="visual-stat-list">
+            <div class="visual-stat-row">
+              <span>Avance</span>
+              <span>87%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Lenguajes</span>
+              <span>91%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Pensamiento</span>
+              <span>84%</span>
+            </div>
+          </div>
+          <p class="eyebrow" style="margin: 0;">DISEÑO · INTERFAZ · APRENDIZAJE</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <span style="font-weight: 600; font-size: 15px; margin-right: 8px;">Categorías:</span>
+      {categories.map((cat) => (
+        <a
+          href={`/categorias/${cat.slug}`}
+          class={`filter-chip ${cat.slug === activeCategory?.slug ? 'active' : ''}`}
+        >
+          {cat.name}
+        </a>
+      ))}
+    </div>
+
+    <p style="color: var(--ink-muted); font-size: 16px; margin-bottom: 24px;">
+      {filtered.length} artículo{filtered.length === 1 ? '' : 's'} en{' '}
+      {activeCategory?.name || 'todas las categorías'}
+    </p>
+
+    <section class="cards-section" id="articulos-categoria">
+      <h2 class="section-title">Lo más reciente</h2>
+      <div class="article-grid">
+        {filtered.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </section>
+  </div>
+</PublicLayout>

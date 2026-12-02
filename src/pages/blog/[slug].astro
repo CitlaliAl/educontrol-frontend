@@ -1,0 +1,56 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { fetchPublicArticles, renderMarkdown, type PublicArticle } from '../../lib/cmsClient';
+
+export async function getStaticPaths() {
+  const articles = await fetchPublicArticles();
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: PublicArticle;
+}
+
+const { article } = Astro.props;
+const htmlContent = renderMarkdown(article.content);
+---
+
+<PublicLayout
+  title={`${article.title} — EduControl`}
+  description={article.excerpt}
+  activeNav="blog"
+  articleTitle={article.title}
+>
+  <div class="container">
+    <section class="hero-grid">
+      <div>
+        <p class="eyebrow">LECTURA · {article.reading_time_minutes || 3} MIN</p>
+        <h1 class="hero-title">{article.title}</h1>
+        <p class="hero-subtitle">{article.excerpt}</p>
+        <a href="/blog" class="btn-primary">Volver al blog</a>
+      </div>
+
+      <div class="article-cover-banner">
+        {article.featured_image_url ? (
+          <img src={article.featured_image_url} alt={article.title} />
+        ) : (
+          <div>
+            <p
+              style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; margin: 0 0 8px; opacity: 0.9;"
+            >
+              EDUCONTROL
+            </p>
+            <p style="font-size: 28px; font-weight: 600; line-height: 1.25; margin: 0;">
+              {article.title}
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <article class="article-prose" set:html={htmlContent} />
+  </div>
+</PublicLayout>

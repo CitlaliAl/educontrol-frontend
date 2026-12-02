@@ -1,0 +1,110 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+import { fetchPublicArticles } from '../lib/cmsClient';
+
+const articles = await fetchPublicArticles();
+const searchable = articles.map((a) => ({
+  title: a.title,
+  slug: a.slug,
+  excerpt: a.excerpt,
+  category: a.categories?.[0]?.name || 'Proyecto',
+}));
+---
+
+<PublicLayout title="Búsqueda — EduControl" activeNav="buscar">
+  <div class="container">
+    <section style="padding: 56px 0 24px;">
+      <p class="eyebrow">BÚSQUEDA</p>
+      <h1 class="hero-title">¿Qué estás buscando?</h1>
+      <p class="hero-subtitle">
+        Busca una publicación o vuelve a explorar los artículos recientes.
+      </p>
+
+      <form id="search-form" style="display: flex; gap: 16px; max-width: 980px; margin-top: 24px;">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Buscar artículos por título o tema…"
+          style="flex: 1; height: 58px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--surface-white); padding: 0 20px; font-size: 17px; color: var(--ink-dark);"
+        />
+        <button type="submit" class="btn-primary" style="height: 58px; min-width: 150px;">
+          Buscar
+        </button>
+      </form>
+    </section>
+
+    <section id="search-results-section" style="padding: 16px 0 32px;">
+      <div id="search-results-grid" class="article-grid"></div>
+      <div
+        id="search-empty"
+        style="display: none; background: var(--surface-white); border: 1px solid var(--border-soft); border-radius: 14px; padding: 32px; gap: 28px; align-items: flex-start;"
+      >
+        <span style="font-size: 40px; font-weight: 700; color: var(--accent-berry);">404</span>
+        <div>
+          <h2 class="serif-heading" style="font-size: 28px; margin-bottom: 8px;">
+            No encontramos resultados
+          </h2>
+          <p style="color: var(--ink-muted); margin: 0 0 18px;">
+            Prueba otra palabra o vuelve a la bitácora para ver las publicaciones recientes.
+          </p>
+          <a href="/blog" class="btn-primary">Volver al blog</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline define:vars={{ searchable }}>
+    (function () {
+      var form = document.getElementById('search-form');
+      var input = document.getElementById('search-input');
+      var grid = document.getElementById('search-results-grid');
+      var empty = document.getElementById('search-empty');
+
+      function render(q) {
+        var term = (q || '').trim().toLowerCase();
+        var matches = term
+          ? searchable.filter(function (item) {
+              return (
+                item.title.toLowerCase().includes(term) ||
+                item.excerpt.toLowerCase().includes(term) ||
+                item.category.toLowerCase().includes(term)
+              );
+            })
+          : searchable;
+
+        grid.innerHTML = '';
+        if (matches.length === 0) {
+          empty.style.display = 'flex';
+          return;
+        }
+        empty.style.display = 'none';
+        matches.forEach(function (item) {
+          var card = document.createElement('a');
+          card.href = '/blog/' + item.slug;
+          card.className = 'article-card';
+          card.innerHTML =
+            '<div class="article-card-cover"></div>' +
+            '<span class="article-card-cat">' +
+            item.category +
+            '</span>' +
+            '<h3 class="article-card-title">' +
+            item.title +
+            '</h3>' +
+            '<p class="article-card-excerpt">' +
+            item.excerpt +
+            '</p>';
+          grid.appendChild(card);
+        });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        render(input.value);
+      });
+      input.addEventListener('input', function () {
+        render(input.value);
+      });
+      render('');
+    })();
+  </script>
+</PublicLayout>

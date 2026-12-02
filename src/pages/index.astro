@@ -1,0 +1,55 @@
+---
+import ArticleCard from '../components/ArticleCard.astro';
+import PublicLayout from '../layouts/PublicLayout.astro';
+import { fetchPublicArticles } from '../lib/cmsClient';
+
+const articles = await fetchPublicArticles();
+const recent = articles.slice(0, 3);
+---
+
+<PublicLayout title="EduControl — Bitácora de proyecto" activeNav="inicio">
+  <div class="container">
+    <section class="hero-grid">
+      <div>
+        <p class="eyebrow">BITÁCORA DE PROYECTO</p>
+        <h1 class="hero-title">Ideas y experiencias para transformar la escuela</h1>
+        <p class="hero-subtitle">
+          EduControl comparte el camino de crear herramientas digitales para comunidades educativas.
+        </p>
+        <a href="/blog" class="btn-primary">Explorar artículos</a>
+      </div>
+
+      <div class="visual-panel">
+        <div class="visual-panel-card">
+          <p class="eyebrow" style="color: var(--ink-muted); margin-bottom: 14px;">
+            SEGUIMIENTO DEL GRUPO
+          </p>
+          <div class="visual-stat-list">
+            <div class="visual-stat-row">
+              <span>Avance</span>
+              <span>87%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Lenguajes</span>
+              <span>91%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Pensamiento</span>
+              <span>84%</span>
+            </div>
+          </div>
+          <p class="eyebrow" style="margin: 0;">DISEÑO · INTERFAZ · APRENDIZAJE</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards-section">
+      <h2 class="section-title">Lo más reciente</h2>
+      <div class="article-grid">
+        {recent.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </section>
+  </div>
+</PublicLayout>

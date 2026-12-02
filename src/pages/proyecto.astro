@@ -1,0 +1,84 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+---
+
+<PublicLayout title="El proyecto — EduControl" activeNav="proyecto">
+  <div class="container">
+    <section class="hero-grid">
+      <div>
+        <p class="eyebrow">EL PROYECTO</p>
+        <h1 class="hero-title">Tecnología creada desde una necesidad real</h1>
+        <p class="hero-subtitle">
+          EduControl busca facilitar la organización de información y procesos escolares.
+        </p>
+        <a href="/blog" class="btn-primary">Leer la bitácora</a>
+      </div>
+
+      <div class="visual-panel">
+        <div class="visual-panel-card">
+          <p class="eyebrow" style="color: var(--ink-muted); margin-bottom: 14px;">
+            SEGUIMIENTO DEL GRUPO
+          </p>
+          <div class="visual-stat-list">
+            <div class="visual-stat-row">
+              <span>Avance</span>
+              <span>87%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Lenguajes</span>
+              <span>91%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Pensamiento</span>
+              <span>84%</span>
+            </div>
+          </div>
+          <p class="eyebrow" style="margin: 0;">DISEÑO · INTERFAZ · APRENDIZAJE</p>
+        </div>
+      </div>
+    </section>
+
+    <div
+      style="background: var(--surface-white); border: 1px solid var(--border-soft); border-radius: 14px; padding: 28px 32px; margin: 12px 0 40px; font-size: 20px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between;"
+    >
+      <span>Propósito claro</span>
+      <span style="color: var(--accent-berry);">·</span>
+      <span>Diseño accesible</span>
+      <span style="color: var(--accent-berry);">·</span>
+      <span>Aprendizaje continuo</span>
+    </div>
+
+    <section>
+      <h2 class="section-title">Cómo se construye EduControl</h2>
+      <div class="article-grid">
+        <div
+          style="background: var(--surface-white); border: 1px solid var(--border-soft); border-radius: 14px; padding: 24px;"
+        >
+          <p class="eyebrow" style="margin-bottom: 16px;">01</p>
+          <h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">Explorar la necesidad</h3>
+          <p style="margin: 0; font-size: 14px; color: var(--ink-muted);">
+            Observamos flujos cotidianos de comunicación y seguimiento escolar para identificar qué simplificar.
+          </p>
+        </div>
+
+        <div style="background: var(--surface-rose); border-radius: 14px; padding: 24px;">
+          <p class="eyebrow" style="margin-bottom: 16px;">02</p>
+          <h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">Diseñar y probar</h3>
+          <p style="margin: 0; font-size: 14px; color: var(--ink-muted);">
+            Iteramos interfaces legibles y flujos editoriales claros separados de la publicación estática.
+          </p>
+        </div>
+
+        <div
+          style="background: var(--surface-white); border: 1px solid var(--border-soft); border-radius: 14px; padding: 24px;"
+        >
+          <p class="eyebrow" style="margin-bottom: 16px;">03</p>
+          <h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">Compartir aprendizajes</h3>
+          <p style="margin: 0; font-size: 14px; color: var(--ink-muted);">
+            Documentamos cada avance en la bitácora y medimos lectura respetando la privacidad.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</PublicLayout>

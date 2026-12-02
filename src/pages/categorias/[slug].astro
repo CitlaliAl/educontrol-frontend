@@ -1,0 +1,90 @@
+---
+import ArticleCard from '../../components/ArticleCard.astro';
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import {
+  fetchPublicArticles,
+  fetchPublicCategories,
+  type PublicCategory,
+} from '../../lib/cmsClient';
+
+export async function getStaticPaths() {
+  const categories = await fetchPublicCategories();
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category, allCategories: categories },
+  }));
+}
+
+interface Props {
+  category: PublicCategory;
+  allCategories: PublicCategory[];
+}
+
+const { category, allCategories } = Astro.props;
+const articles = await fetchPublicArticles();
+const filtered = articles.filter((a) => a.categories?.some((c) => c.slug === category.slug));
+---
+
+<PublicLayout title={`${category.name} — EduControl`} activeNav="categorias">
+  <div class="container">
+    <section class="hero-grid">
+      <div>
+        <p class="eyebrow">CATEGORÍA</p>
+        <h1 class="hero-title">{category.name}</h1>
+        <p class="hero-subtitle">
+          {category.description ||
+            'Explora publicaciones sobre experiencia de usuario, decisiones visuales y accesibilidad.'}
+        </p>
+        <a href="#articulos-categoria" class="btn-primary">Ver artículos</a>
+      </div>
+
+      <div class="visual-panel">
+        <div class="visual-panel-card">
+          <p class="eyebrow" style="color: var(--ink-muted); margin-bottom: 14px;">
+            SEGUIMIENTO DEL GRUPO
+          </p>
+          <div class="visual-stat-list">
+            <div class="visual-stat-row">
+              <span>Avance</span>
+              <span>87%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Lenguajes</span>
+              <span>91%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Pensamiento</span>
+              <span>84%</span>
+            </div>
+          </div>
+          <p class="eyebrow" style="margin: 0;">DISEÑO · INTERFAZ · APRENDIZAJE</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <span style="font-weight: 600; font-size: 15px; margin-right: 8px;">Categorías:</span>
+      {allCategories.map((cat) => (
+        <a
+          href={`/categorias/${cat.slug}`}
+          class={`filter-chip ${cat.slug === category.slug ? 'active' : ''}`}
+        >
+          {cat.name}
+        </a>
+      ))}
+    </div>
+
+    <p style="color: var(--ink-muted); font-size: 16px; margin-bottom: 24px;">
+      {filtered.length} artículo{filtered.length === 1 ? '' : 's'} en {category.name}
+    </p>
+
+    <section class="cards-section" id="articulos-categoria">
+      <h2 class="section-title">Publicaciones en {category.name}</h2>
+      <div class="article-grid">
+        {filtered.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </section>
+  </div>
+</PublicLayout>

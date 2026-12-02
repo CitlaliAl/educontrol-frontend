@@ -1,0 +1,88 @@
+---
+import ArticleCard from '../../components/ArticleCard.astro';
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import { fetchPublicArticles, fetchPublicCategories } from '../../lib/cmsClient';
+
+const [articles, categories] = await Promise.all([
+  fetchPublicArticles(),
+  fetchPublicCategories(),
+]);
+---
+
+<PublicLayout title="Bitácora EduControl — Blog" activeNav="blog">
+  <div class="container">
+    <section class="hero-grid">
+      <div>
+        <p class="eyebrow">ARTÍCULOS RECIENTES</p>
+        <h1 class="hero-title">Bitácora EduControl</h1>
+        <p class="hero-subtitle">Ideas, avances y aprendizajes del proyecto.</p>
+        <a href="#listado" class="btn-primary">Todos los artículos</a>
+      </div>
+
+      <div class="visual-panel">
+        <div class="visual-panel-card">
+          <p class="eyebrow" style="color: var(--ink-muted); margin-bottom: 14px;">
+            SEGUIMIENTO DEL GRUPO
+          </p>
+          <div class="visual-stat-list">
+            <div class="visual-stat-row">
+              <span>Avance</span>
+              <span>87%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Lenguajes</span>
+              <span>91%</span>
+            </div>
+            <div class="visual-stat-row">
+              <span>Pensamiento</span>
+              <span>84%</span>
+            </div>
+          </div>
+          <p class="eyebrow" style="margin: 0;">DISEÑO · INTERFAZ · APRENDIZAJE</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar" id="listado">
+      <button type="button" class="filter-chip active" data-filter="all">Todas</button>
+      {categories.map((cat) => (
+        <button type="button" class="filter-chip" data-filter={cat.slug}>
+          {cat.name}
+        </button>
+      ))}
+    </div>
+
+    <section class="cards-section">
+      <h2 class="section-title">Lo más reciente</h2>
+      <div class="article-grid" id="blog-articles-grid">
+        {articles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var chips = document.querySelectorAll('.filter-chip');
+      var cards = document.querySelectorAll('#blog-articles-grid .article-card');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var selected = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            c.classList.remove('active');
+          });
+          chip.classList.add('active');
+          cards.forEach(function (card) {
+            var cat = card.getAttribute('data-category');
+            if (selected === 'all' || cat === selected) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</PublicLayout>

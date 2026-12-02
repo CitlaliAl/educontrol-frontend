@@ -1,0 +1,21 @@
+---
+import type { PublicArticle } from '../lib/cmsClient';
+
+interface Props {
+  article: PublicArticle;
+}
+
+const { article } = Astro.props;
+const categoryName = article.categories?.[0]?.name || 'Proyecto';
+---
+
+<a href={`/blog/${article.slug}`} class="article-card" data-category={article.categories?.[0]?.slug || 'proyecto'}>
+  <div class="article-card-cover">
+    {article.featured_image_url ? (
+      <img src={article.featured_image_url} alt={article.title} loading="lazy" />
+    ) : null}
+  </div>
+  <span class="article-card-cat">{categoryName}</span>
+  <h3 class="article-card-title">{article.title}</h3>
+  {article.excerpt && <p class="article-card-excerpt">{article.excerpt}</p>}
+</a>

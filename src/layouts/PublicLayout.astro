@@ -1,0 +1,136 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'inicio' | 'blog' | 'categorias' | 'proyecto' | 'buscar';
+  noindex?: boolean;
+  articleTitle?: string;
+}
+
+const {
+  title = 'EduControl — Bitácora de proyecto',
+  description = 'EduControl comparte el camino de crear herramientas digitales para comunidades educativas.',
+  activeNav,
+  noindex = false,
+  articleTitle = '',
+} = Astro.props;
+
+const metricsApiUrl = (import.meta.env.PUBLIC_METRICS_API_URL || '').replace(/\/$/, '');
+const metricsSiteId = import.meta.env.PUBLIC_METRICS_SITE_ID || 'educontrol-blog';
+const metricsSiteKey = import.meta.env.PUBLIC_METRICS_SITE_KEY || '';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="/" class="brand-mark">EduControl</a>
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a href="/" class={activeNav === 'inicio' ? 'active' : ''}>Inicio</a>
+          <a href="/blog" class={activeNav === 'blog' ? 'active' : ''}>Blog</a>
+          <a href="/categorias" class={activeNav === 'categorias' ? 'active' : ''}>Categorías</a>
+          <a href="/proyecto" class={activeNav === 'proyecto' ? 'active' : ''}>El proyecto</a>
+          <a href="/buscar" class={activeNav === 'buscar' ? 'active' : ''}>Buscar</a>
+          <a href="/admin" class="nav-cms-pill">CMS</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>EduControl · Una bitácora de proyecto</span>
+        <span>Privacidad respetada · Sin rastreo personal</span>
+      </div>
+    </footer>
+
+    <script
+      is:inline
+      define:vars={{ metricsApiUrl, metricsSiteId, metricsSiteKey, articleTitle }}
+    >
+      (function () {
+        if (!metricsApiUrl || !metricsSiteKey) return;
+        if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
+        if (window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/preview')) return;
+
+        var randId = function (prefix) {
+          if (window.crypto && crypto.randomUUID) {
+            return prefix + '_' + crypto.randomUUID().replace(/-/g, '').slice(0, 14);
+          }
+          return prefix + '_' + Math.random().toString(36).slice(2, 14);
+        };
+
+        var visitorId = localStorage.getItem('ec_visitor_id');
+        if (!visitorId) {
+          visitorId = randId('vis');
+          localStorage.setItem('ec_visitor_id', visitorId);
+        }
+
+        var sessionId = sessionStorage.getItem('ec_session_id');
+        if (!sessionId) {
+          sessionId = randId('ses');
+          sessionStorage.setItem('ec_session_id', sessionId);
+        }
+
+        var startTs = Date.now();
+        var eventId = randId('evt');
+        var sent = false;
+        var params = new URLSearchParams(window.location.search);
+        var utmSource = params.get('utm_source');
+
+        var sendBeaconEvent = function (withDuration) {
+          if (sent && !withDuration) return;
+          if (withDuration && sent) return;
+          sent = true;
+
+          var payload = {
+            site_key: metricsSiteKey,
+            events: [
+              {
+                event_id: eventId,
+                event_type: 'page_view',
+                site_id: metricsSiteId,
+                path: window.location.pathname,
+                article_title: articleTitle || document.title,
+                referrer: document.referrer || null,
+                utm_source: utmSource || null,
+                visitor_id: visitorId,
+                session_id: sessionId,
+                event_time: new Date().toISOString(),
+                duration_ms: withDuration ? Math.max(0, Date.now() - startTs) : 0,
+              },
+            ],
+          };
+
+          fetch(metricsApiUrl + '/api/v1/events', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            keepalive: true,
+          }).catch(function () {});
+        };
+
+        window.addEventListener('pagehide', function () {
+          sendBeaconEvent(true);
+        });
+
+        setTimeout(function () {
+          if (!sent) sendBeaconEvent(false);
+        }, 4000);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import PreviewViewer from '../../components/PreviewViewer';
+
+export function getStaticPaths() {
+  return [{ params: { token: 'index' } }];
+}
+---
+
+<PublicLayout title="Vista previa privada — EduControl" noindex={true}>
+  <PreviewViewer client:only="react" />
+</PublicLayout>
