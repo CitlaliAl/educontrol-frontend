@@ -1,5 +1,17 @@
 ---
 import AdminApp from '../../components/admin/AdminApp';
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: undefined } },
+    { params: { slug: 'login' } },
+    { params: { slug: 'publicaciones' } },
+    { params: { slug: 'editor' } },
+    { params: { slug: 'biblioteca' } },
+    { params: { slug: 'metricas' } },
+    { params: { slug: 'categorias' } },
+  ];
+}
 ---
 
 <!doctype html>
